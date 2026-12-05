@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { recordDiagnostic } from "./diagnostics";
 import { initialState, transition, type Action, type State } from "./model";
-import { parseState, readState, saveState, type StoragePort } from "./storage";
+import { holdEditingLock, LOCKED_MESSAGE } from "./editing-lock";
+import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
   try {
     return window.localStorage;
@@ -15,23 +17,61 @@ function useStore() {
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(loaded.blocked);
   const latest = useRef(state);
+  const snapshot = useRef(loaded.snapshot);
+  const canWrite = useRef(false);
+  const [editingIssue, setEditingIssue] = useState("");
+
+  useEffect(() => {
+    if (loaded.issue) recordDiagnostic("storage-read");
+    const release = holdEditingLock((ready) => {
+      canWrite.current = ready;
+      setEditingIssue(ready ? "" : LOCKED_MESSAGE);
+      if (!ready) recordDiagnostic("tab-lock");
+    });
+    return () => {
+      canWrite.current = false;
+      release();
+    };
+  }, [loaded.issue]);
+
   function commit(next: State, replace = false) {
+    if (!canWrite.current) {
+      setError(LOCKED_MESSAGE);
+      return false;
+    }
+
+    let storage = browserStorage();
+    try {
+      // Check for a newer save made by a client that did not take the lock.
+      if (storage && storage.getItem(STORAGE_KEY) !== snapshot.current) {
+        recordDiagnostic("stale-tab");
+        setError(
+          "Zapis zmienił się poza tą kartą. Nie nadpisano go. Wyeksportuj dane w ustawieniach, jeśli chcesz zachować stan tej karty, a następnie odśwież stronę.",
+        );
+        return false;
+      }
+    } catch {
+      // Keep the in-memory workflow if the browser denies access to storage.
+      storage = null;
+    }
+
     latest.current = next;
     setState(next);
     setError("");
-    if (blocked && !replace) return;
+    if (blocked && !replace) return true;
     try {
-      saveState(browserStorage(), next);
+      snapshot.current = saveState(storage, next);
       setIssue("");
       if (replace) setBlocked(false);
     } catch (e) {
+      recordDiagnostic("storage-write");
       setIssue((e as Error).message);
     }
+    return true;
   }
   function run(action: Action) {
     try {
-      commit(transition(latest.current, action));
-      return true;
+      return commit(transition(latest.current, action));
     } catch (e) {
       setError(
         e instanceof Error && e.name !== "ZodError"
@@ -43,10 +83,9 @@ function useStore() {
   }
   function importState(raw: string) {
     try {
-      const next = parseState(raw);
-      commit(next, true);
-      return true;
+      return commit(parseState(raw), true);
     } catch (e) {
+      recordDiagnostic("invalid-import");
       setError((e as Error).message);
       return false;
     }
@@ -56,7 +95,7 @@ function useStore() {
   }, []);
   return {
     state,
-    issue,
+    issue: editingIssue || issue,
     error,
     blocked,
     original: loaded.original,

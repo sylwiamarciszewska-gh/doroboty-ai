@@ -4,6 +4,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { ApplicationRecord } from "./application-record";
 import { nextStages, stageLabels, type Application } from "./model";
 import { usePrototype } from "./store";
+import { getAssistantReview } from "./assistant-review";
+import {
+  AssistantConversation,
+  AssistantDecision,
+  AssistantProject,
+} from "./assistant-review-panel";
 
 export function RecruitingApplication({ application }: { application: Application }) {
   const { state, run } = usePrototype();
@@ -13,6 +19,24 @@ export function RecruitingApplication({ application }: { application: Applicatio
   const pendingFocus = useRef(false);
   const company = state.companies.find((item) => item.id === application.companyId);
   const availableStages = nextStages[application.stage];
+  const review = getAssistantReview(
+    application,
+    state.jobs.find((job) => job.id === application.jobId),
+  );
+
+  function addQuestion(question: string) {
+    if (note.includes(question)) {
+      setAnnouncement("To pytanie jest już w notatce.");
+      return;
+    }
+    const updated = note.trimEnd() ? `${note.trimEnd()}\n\n${question}` : question;
+    if (updated.length > 12000) {
+      setAnnouncement("Notatka jest za długa. Skróć ją, aby dodać pytanie.");
+      return;
+    }
+    setNote(updated);
+    setAnnouncement("Dodano pytanie do notatki rekrutacyjnej.");
+  }
 
   useLayoutEffect(() => {
     if (pendingFocus.current) {
@@ -29,6 +53,21 @@ export function RecruitingApplication({ application }: { application: Applicatio
         audience="employer"
         history={application.events}
         statusRef={statusRef}
+        assistantReview={
+          review
+            ? {
+                decision: (
+                  <AssistantDecision
+                    review={review}
+                    note={note}
+                    onAddQuestion={availableStages.length ? addQuestion : undefined}
+                  />
+                ),
+                project: <AssistantProject review={review} />,
+                conversation: <AssistantConversation review={review} />,
+              }
+            : undefined
+        }
         footer={
           availableStages.length > 0 ? (
             <>

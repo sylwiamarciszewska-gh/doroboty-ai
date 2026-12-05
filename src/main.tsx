@@ -2,8 +2,17 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./features/prototype/app";
 import "./app/globals.css";
-createRoot(document.getElementById("root")!).render(
+import { PrototypeErrorBoundary } from "./features/prototype/error-boundary";
+import { recordDiagnostic } from "./features/prototype/diagnostics";
+window.addEventListener("error", () => recordDiagnostic("runtime-error"));
+window.addEventListener("unhandledrejection", () => recordDiagnostic("unhandled-rejection"));
+createRoot(document.getElementById("root")!, {
+  onCaughtError: () => recordDiagnostic("runtime-error"),
+  onUncaughtError: () => recordDiagnostic("runtime-error"),
+}).render(
   <StrictMode>
-    <App />
+    <PrototypeErrorBoundary>
+      <App />
+    </PrototypeErrorBoundary>
   </StrictMode>,
 );

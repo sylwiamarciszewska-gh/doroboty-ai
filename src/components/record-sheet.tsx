@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { Button } from "@/components/ui/button";
 
@@ -10,17 +10,24 @@ export function RecordSheet({
   attachment,
   children,
   footer,
+  actionsSection,
 }: {
   label: string;
   sections: RecordSection[];
   attachment?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
+  actionsSection?: string;
 }) {
+  const [selected, setSelected] = useState(sections[0]?.value);
+  const activeSection = sections.some((section) => section.value === selected)
+    ? selected
+    : sections[0]?.value;
+  const showActions = !actionsSection || activeSection === actionsSection;
   return (
     <section className="record-sheet" aria-label={label}>
       <h2 className="sr-only">{label}</h2>
-      <Tabs.Root defaultValue={sections[0]?.value}>
+      <Tabs.Root value={activeSection} onValueChange={setSelected}>
         <Tabs.List className="record-tabs" aria-label={label} activateOnFocus>
           {sections.map((section) => (
             <Tabs.Tab
@@ -40,8 +47,8 @@ export function RecordSheet({
           </Tabs.Panel>
         ))}
       </Tabs.Root>
-      {children && <div className="record-section">{children}</div>}
-      {footer && <footer className="record-footer">{footer}</footer>}
+      {showActions && children && <div className="record-section">{children}</div>}
+      {showActions && footer && <footer className="record-footer">{footer}</footer>}
     </section>
   );
 }

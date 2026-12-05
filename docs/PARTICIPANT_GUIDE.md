@@ -11,6 +11,10 @@ npm run dev
 
 Open http://127.0.0.1:3001. If Node or registry access is blocked by your organization, ask your instructor/IT rather than bypassing the policy.
 
+## Before the exercise
+
+Use only fictional data. Start with the prepared profiles and sample CVs. Keep real personal data and confidential information out of the app and its exports.
+
 ## Try a complete flow
 
 1. Choose Anna Kowalska and browse offers.
@@ -23,7 +27,9 @@ Karolina and Tomasz see their respective companies in the interface; this is rol
 
 ## Save, share and recover
 
-Changes survive reload in this browser. Settings can export a JSON file, import a scenario or reset to fixtures. Import/reset asks before replacing state. If a save is incompatible, download the original before resetting. Storage failure is shown explicitly; export before closing the tab. Use one editing tab at a time.
+Changes survive reload in this browser. Settings can export a JSON file, import a scenario or reset to fixtures. Import/reset asks before replacing state. If a save is incompatible, download the original before resetting. If the browser cannot save changes, export before closing the tab.
+
+One tab at a time can save, import or reset. Other tabs can view and export their copy. To switch the editing tab, close the current one and reload the tab you want to use. If a single tab shows a write restriction, use a current browser and the HTTPS address.
 
 A URL shares the interface, not your local changes. To transfer a scenario, share the exported file and import it in the other browser. Exports include all personas, applications and notes; never enter real personal data.
 
@@ -34,3 +40,7 @@ Run npm run build. Serve dist/ through any static HTTP host. No provider account
 ## Verification
 
 Run ./scripts/verify or npm run check. Browser tests require provisioned Playwright Chromium; a missing test browser does not prevent npm run dev. Do not let an agent install system dependencies automatically.
+
+## Report a problem
+
+Open Settings and find **Zgłoś problem**. The technical report includes event codes, timestamps and the application version. Describe the steps you took and what you expected. Attach the technical report if it helps. Scenario exports, CVs and notes belong outside public issues.
