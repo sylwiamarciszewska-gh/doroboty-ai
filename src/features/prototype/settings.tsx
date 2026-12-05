@@ -4,6 +4,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
+import { diagnosticReport } from "./diagnostics";
 
 export function downloadText(name: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -38,9 +39,9 @@ export function SettingsPage() {
     }
   }
   function confirm() {
+    setMessage("");
     if (pending === "reset") {
-      reset();
-      setMessage("Przywrócono scenariusz początkowy.");
+      if (reset()) setMessage("Przywrócono scenariusz początkowy.");
     } else if (importState(raw)) {
       setMessage("Dane zostały zaimportowane.");
     }
@@ -92,6 +93,32 @@ export function SettingsPage() {
           </p>
         )}
         {message && <p role="status">{message}</p>}
+      </section>
+      <section className="prototype-panel prototype-form mt-6">
+        <h2>Zgłoś problem</h2>
+        <p>
+          Opisz, co miało się wydarzyć i co zobaczyłeś. Nie dołączaj CV, notatek ani eksportu
+          scenariusza. Raport techniczny zawiera tylko kody błędów, czas i wersję aplikacji;
+          pozostaje w tej karcie do jej zamknięcia.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="outline"
+            onClick={() =>
+              downloadText("doroboty-diagnostyka.json", JSON.stringify(diagnosticReport(), null, 2))
+            }
+          >
+            Pobierz raport techniczny
+          </Button>
+          <a
+            className="underline"
+            href="https://github.com/sylwiamarciszewska-gh/doroboty-ai-demo/issues/new?template=bug.yml"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Zgłoś problem na GitHubie
+          </a>
+        </div>
       </section>
       <section className="prototype-panel prototype-form mt-6">
         <h2>O prototypie</h2>

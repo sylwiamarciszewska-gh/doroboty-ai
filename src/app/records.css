@@ -328,6 +328,94 @@
 .cv-attachment {
   min-width: 0;
 }
+
+/* Employer-only assistant review, composed inside the existing reading sheet. */
+.assistant-review {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+.assistant-review > section + section {
+  border-top: 1px solid #d8d5d1;
+  padding-top: 28px;
+}
+.assistant-review .assistant-review-label {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.assistant-review :is(h2, h3, h4) {
+  overflow-wrap: anywhere;
+}
+.assistant-review h3 {
+  margin-bottom: 12px;
+}
+.assistant-answer {
+  margin-top: 20px;
+  padding-left: clamp(12px, 2vw, 18px);
+  border-left: 2px solid #d8d5d1;
+}
+.assistant-answer > h4 {
+  margin-bottom: 10px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.assistant-review p + p {
+  margin-top: 12px;
+}
+.assistant-review p {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.assistant-review .assistant-review-disclaimer,
+.assistant-review .assistant-review-source {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--gui-text-muted);
+}
+.assistant-review > .assistant-recommendation {
+  padding: 24px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--gui-canvas);
+}
+.assistant-follow-ups {
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+}
+.assistant-follow-ups > li + li {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #d8d5d1;
+}
+.assistant-follow-ups h4 {
+  margin-bottom: 10px;
+  font-size: 23px;
+  line-height: 1.25;
+}
+.assistant-follow-ups [data-slot="button"] {
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 14px;
+  white-space: normal;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .record-tabs {
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  .record-tabs .record-tab {
+    padding: 8px 9px 12px;
+  }
+  .assistant-review > .assistant-recommendation {
+    padding: 18px;
+  }
+}
 .cv-preview {
   display: block;
   width: 100%;
@@ -336,4 +424,164 @@
   border: 1px solid var(--gui-edge);
   border-radius: 10px;
   background: var(--gui-canvas);
+}
+
+.assistant-strengths {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.assistant-disclosure {
+  margin-top: 12px;
+}
+.assistant-disclosure > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.assistant-disclosure > summary:focus-visible {
+  outline: 2px solid var(--gui-edge);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.assistant-disclosure[open] > summary {
+  margin-bottom: 8px;
+}
+.assistant-decision {
+  gap: 22px;
+}
+.assistant-decision .assistant-follow-ups h4 {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.assistant-decision .assistant-follow-ups > li + li {
+  margin-top: 18px;
+  padding-top: 18px;
+}
+
+/* Balanced recruiter navigation and bounded review reading area. */
+.app-frame--employer .sidebar {
+  width: 280px;
+  padding-inline: 20px;
+}
+.app-frame--employer .workspace {
+  margin-left: 280px;
+}
+.main-content:has(.recruiting-record--assistant) {
+  max-width: 1280px;
+  margin-inline: 0;
+  padding: 32px;
+}
+.recruiting-record--assistant .recruiting-header h1 {
+  font-size: 48px;
+  line-height: 1.1;
+  letter-spacing: -1.4px;
+}
+.recruiting-record--assistant .record-breadcrumb {
+  margin-bottom: 12px;
+}
+.recruiting-record--assistant .record-meta {
+  margin-top: 12px;
+}
+.recruiting-record--assistant .recruiting-layout {
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+.recruiting-record--assistant .record-sheet {
+  padding: 20px;
+}
+.recruiting-record--assistant .record-tabs {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.recruiting-record--assistant .record-reading {
+  padding: 12px 0 20px;
+}
+.recruiting-record--assistant .record-sheet :is(h2, h3) {
+  margin-bottom: 10px;
+}
+.recruiting-record--assistant .assistant-review {
+  gap: 16px;
+}
+.recruiting-record--assistant .assistant-review > section + section {
+  padding-top: 16px;
+}
+.recruiting-record--assistant .assistant-review > .assistant-recommendation {
+  padding: 18px;
+}
+.recruiting-record--assistant .assistant-review :is(p, .assistant-strengths) {
+  max-width: 75ch;
+}
+.recruiting-record--assistant .assistant-review-label {
+  margin-bottom: 8px;
+}
+.recruiting-record--assistant .assistant-strengths {
+  gap: 8px;
+  margin-top: 12px;
+}
+.recruiting-record--assistant .assistant-follow-ups {
+  margin-top: 12px;
+}
+.recruiting-record--assistant .assistant-disclosure {
+  margin-top: 6px;
+}
+.recruiting-record--assistant .assistant-answer {
+  margin-top: 14px;
+}
+.recruiting-record--assistant .record-section {
+  padding: 16px 0;
+}
+.recruiting-record--assistant .record-footer {
+  padding-top: 16px;
+}
+.recruiting-record--assistant .recruiting-margin h2 {
+  margin-bottom: 16px;
+}
+@media (max-width: 1100px) {
+  .app-frame--employer .sidebar {
+    width: 248px;
+  }
+  .app-frame--employer .workspace {
+    margin-left: 248px;
+  }
+  .main-content:has(.recruiting-record--assistant) {
+    padding: 24px;
+  }
+  .recruiting-record--assistant .recruiting-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "sheet" "margin";
+  }
+}
+@media (max-width: 767px) {
+  .app-frame--employer .workspace {
+    margin-left: 0;
+  }
+  .app-frame--employer .sidebar-open {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .main-content:has(.recruiting-record--assistant) {
+    padding: 16px;
+  }
+  .recruiting-record--assistant .record-sheet {
+    padding: 16px;
+  }
+  .recruiting-record--assistant .recruiting-header h1 {
+    font-size: 36px;
+    letter-spacing: -0.8px;
+  }
+  .recruiting-record--assistant .record-tabs {
+    gap: 0 4px;
+  }
+  .recruiting-record--assistant .assistant-review > .assistant-recommendation {
+    padding: 14px;
+  }
 }

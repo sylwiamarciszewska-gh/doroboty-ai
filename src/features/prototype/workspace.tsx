@@ -31,17 +31,25 @@ export function PersonPicker() {
   const [params] = useSearchParams();
   const next = params.get("next");
   const audience = params.get("audience");
-  const people =
-    audience === "candidate" || audience === "employer"
-      ? state.people.filter((person) => person.role === audience)
-      : state.people;
+  const people = state.people.filter((person) => {
+    if (person.role === "operator") return false;
+    if (audience === "candidate" || audience === "employer") return person.role === audience;
+    return true;
+  });
   const safeNext = next && /^\/(?!\/)/.test(next) && !next.startsWith("/auth") ? next : null;
   return (
     <section className="prototype-section max-w-4xl">
       <h1>Wybierz osobę</h1>
-      <p className="mt-4 mb-8 text-muted-foreground">
+      <p className="mt-4 text-muted-foreground">
         Wybierz profil, z którego chcesz korzystać w prototypie. Hasło nie jest potrzebne.
       </p>
+      <div className="mt-6 mb-8">
+        <h2 className="text-xl">Przed ćwiczeniem</h2>
+        <p className="mt-2 text-muted-foreground">
+          Korzystaj wyłącznie z fikcyjnych danych. Użyj gotowych profili i przykładowych CV. Pomiń
+          prawdziwe dane osobowe i informacje poufne.
+        </p>
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         {people.map((person) => (
           <article key={person.id} className="prototype-panel">
@@ -50,14 +58,8 @@ export function PersonPicker() {
             <Button
               variant="outline"
               onClick={() => {
-                run({ type: "select_person", id: person.id });
-                navigate(
-                  person.role === "candidate"
-                    ? (safeNext ?? "/app")
-                    : person.role === "employer"
-                      ? "/app/oferty"
-                      : "/app/case",
-                );
+                if (!run({ type: "select_person", id: person.id })) return;
+                navigate(person.role === "candidate" ? (safeNext ?? "/app") : "/app/oferty");
               }}
             >
               Wejdź jako {person.name}

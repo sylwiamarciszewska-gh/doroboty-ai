@@ -123,7 +123,7 @@ export function Shell() {
         Przejdź do treści
       </a>
       {workspace ? (
-        <div className="app-frame">
+        <div className={cn("app-frame", person.role === "employer" && "app-frame--employer")}>
           <div className="mobile-header">
             <Link to="/" className="brand">
               <BrandMark />

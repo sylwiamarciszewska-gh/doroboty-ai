@@ -14,7 +14,7 @@ Storage uses one versioned localStorage key. Import validates schema/version, un
 
 src/features/prototype owns model/storage/state and page compositions. src/features/jobs retains reusable presentation/filter/description logic; src/components/ui owns Base UI controls. Keep changes small.
 
-LocalStorage is origin-specific. Reload preserves state; another browser/device/port starts separately. No cross-tab live synchronization is provided; close other tabs before editing/importing. Hash links reference records in the receiving browser, not transferred records.
+LocalStorage is origin-specific. Reload preserves state, and another browser, device or port starts separately. The app holds one exclusive Web Lock per origin for the editing tab. Other tabs can read and export their snapshot. After the writer closes, reload a remaining tab to acquire the lock and read the latest save. A write compares its last known storage snapshot with the current one and refuses to replace a newer save. Browsers without Web Locks provide viewing and export. Hash links reference records in the receiving browser.
 
 ## Evidence and distribution
 
@@ -23,3 +23,7 @@ The baseline historical CSV and JSON are separate from interactive state. Future
 ## Checks
 
 npm run check and ./scripts/verify run formatting, design-system reference integrity/example checks, lint, types, unit tests, build and Playwright against the static preview. Playwright checks external requests, complete workflows, error/recovery behavior, keyboard controls and mobile layout. No test starts system services. npm run dev only starts Vite.
+
+## Diagnostics
+
+The current tab keeps up to 30 diagnostic events as timestamps and predefined codes. The export adds a build identifier and a report timestamp. Diagnostic data stays in browser memory until a person downloads the report. Settings and the root error screen offer this download and a link for reporting a problem.

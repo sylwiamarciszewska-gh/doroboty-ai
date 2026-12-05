@@ -19,6 +19,7 @@ export function ApplicationRecord({
   audience,
   history,
   statusRef,
+  assistantReview,
   children,
   footer,
 }: {
@@ -30,15 +31,17 @@ export function ApplicationRecord({
   audience: "candidate" | "employer";
   history: RecordEvent[];
   statusRef?: Ref<HTMLSpanElement>;
+  assistantReview?: { decision: ReactNode; project: ReactNode; conversation: ReactNode };
   children?: ReactNode;
   footer?: ReactNode;
 }) {
   const candidate = audience === "candidate";
+  const review = candidate ? undefined : assistantReview;
   const title = candidate ? application.jobTitle : application.candidateName;
   const context = candidate ? application.candidateName : application.jobTitle;
   const submitted = history[0];
   return (
-    <article className="recruiting-record">
+    <article className={`recruiting-record${review ? " recruiting-record--assistant" : ""}`}>
       <header className="recruiting-header">
         <nav aria-label="Ścieżka nawigacji" className="record-breadcrumb">
           <BackLink to={candidate ? "/app/aplikacje" : "/app/kandydaci"}>
@@ -68,9 +71,16 @@ export function ApplicationRecord({
         <RecordSheet
           label={candidate ? "Twoja wysłana aplikacja" : "Materiały kandydata"}
           sections={[
+            ...(review
+              ? [
+                  { value: "decision", label: "Decyzja", content: review.decision },
+                  { value: "project", label: "Projekt", content: review.project },
+                  { value: "conversation", label: "Rozmowa", content: review.conversation },
+                ]
+              : []),
             {
               value: "answer",
-              label: "Odpowiedź",
+              label: review ? "Aplikacja" : "Odpowiedź",
               content: (
                 <>
                   <h3>Przesłana aplikacja</h3>
@@ -95,10 +105,14 @@ export function ApplicationRecord({
             },
           ]}
           footer={footer}
+          actionsSection={review ? "decision" : undefined}
         >
           {children}
         </RecordSheet>
-        <aside className="recruiting-margin" aria-label="Historia i podsumowanie">
+        <aside
+          className="recruiting-margin"
+          aria-label={review ? "Historia procesu" : "Historia i podsumowanie"}
+        >
           <section aria-labelledby="process-heading">
             <h2 id="process-heading">Historia procesu</h2>
             <ProcessTimeline
@@ -110,10 +124,12 @@ export function ApplicationRecord({
               }))}
             />
           </section>
-          <section className="record-summary" aria-labelledby="summary-heading">
-            <h2 id="summary-heading">Podsumowanie</h2>
-            <p>{application.summary}</p>
-          </section>
+          {!review && (
+            <section className="record-summary" aria-labelledby="summary-heading">
+              <h2 id="summary-heading">Podsumowanie</h2>
+              <p>{application.summary}</p>
+            </section>
+          )}
         </aside>
       </div>
     </article>
