@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePostHog } from "@posthog/react";
 import { recordDiagnostic } from "./diagnostics";
-import { initialState, transition, type Action, type State } from "./model";
+import { currentPerson, initialState, transition, type Action, type State } from "./model";
 import { holdEditingLock, LOCKED_MESSAGE } from "./editing-lock";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
@@ -11,6 +12,7 @@ function browserStorage(): StoragePort | null {
   }
 }
 function useStore() {
+  const posthog = usePostHog();
   const [loaded] = useState(() => readState(browserStorage()));
   const [state, setState] = useState(loaded.state);
   const [issue, setIssue] = useState(loaded.issue);
@@ -19,7 +21,20 @@ function useStore() {
   const latest = useRef(state);
   const snapshot = useRef(loaded.snapshot);
   const canWrite = useRef(false);
+  const identifiedPersonId = useRef<string | null>(null);
   const [editingIssue, setEditingIssue] = useState("");
+
+  useEffect(() => {
+    const person = currentPerson(state);
+    if (!person) {
+      identifiedPersonId.current = null;
+      return;
+    }
+    if (!posthog || identifiedPersonId.current === person.id) return;
+
+    posthog.identify(person.id, { name: person.name, role: person.role });
+    identifiedPersonId.current = person.id;
+  }, [posthog, state]);
 
   useEffect(() => {
     if (loaded.issue) recordDiagnostic("storage-read");
@@ -71,7 +86,24 @@ function useStore() {
   }
   function run(action: Action) {
     try {
-      return commit(transition(latest.current, action));
+      const previousPerson = currentPerson(latest.current);
+      const succeeded = commit(transition(latest.current, action));
+
+      if (succeeded && action.type === "select_person") {
+        const nextPerson = action.id
+          ? latest.current.people.find((person) => person.id === action.id)
+          : undefined;
+        if (previousPerson && previousPerson.id !== nextPerson?.id) {
+          posthog?.reset();
+          identifiedPersonId.current = null;
+        }
+        if (nextPerson && posthog) {
+          posthog.identify(nextPerson.id, { name: nextPerson.name, role: nextPerson.role });
+          identifiedPersonId.current = nextPerson.id;
+        }
+      }
+
+      return succeeded;
     } catch (e) {
       setError(
         e instanceof Error && e.name !== "ZodError"
@@ -83,7 +115,21 @@ function useStore() {
   }
   function importState(raw: string) {
     try {
-      return commit(parseState(raw), true);
+      const previousPerson = currentPerson(latest.current);
+      const next = parseState(raw);
+      const succeeded = commit(next, true);
+      if (!succeeded) return false;
+
+      const nextPerson = currentPerson(next);
+      if (previousPerson && previousPerson.id !== nextPerson?.id) {
+        posthog?.reset();
+        identifiedPersonId.current = null;
+      }
+      if (nextPerson && posthog) {
+        posthog.identify(nextPerson.id, { name: nextPerson.name, role: nextPerson.role });
+        identifiedPersonId.current = nextPerson.id;
+      }
+      return true;
     } catch (e) {
       recordDiagnostic("invalid-import");
       setError((e as Error).message);
@@ -102,7 +148,15 @@ function useStore() {
     run,
     importState,
     clearError: () => setError(""),
-    reset: () => commit(initialState(), true),
+    reset: () => {
+      const hadActivePerson = Boolean(currentPerson(latest.current));
+      const succeeded = commit(initialState(), true);
+      if (succeeded && hadActivePerson) {
+        posthog?.reset();
+        identifiedPersonId.current = null;
+      }
+      return succeeded;
+    },
   };
 }
 type Store = ReturnType<typeof useStore>;
