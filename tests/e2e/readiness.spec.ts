@@ -147,7 +147,10 @@ test("isolated static rollback preserves version-one browser data under a projec
     ).toBeVisible();
     expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(saved);
     await page.getByRole("tab", { name: "CV", exact: true }).click();
-    await expect(page.locator('iframe[title="Podgląd CV (PDF)"]')).toBeVisible();
+    await expect(page.getByRole("img", { name: "Podgląd CV (PDF)", exact: true })).toHaveJSProperty(
+      "naturalWidth",
+      1440,
+    );
   } finally {
     await context.close();
     await new Promise<void>((resolve) => server.close(() => resolve()));

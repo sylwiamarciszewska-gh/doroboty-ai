@@ -419,7 +419,7 @@
 .cv-preview {
   display: block;
   width: 100%;
-  height: clamp(420px, 72vh, 800px);
+  height: auto;
   margin-top: 22px;
   border: 1px solid var(--gui-edge);
   border-radius: 10px;

@@ -3,9 +3,9 @@ import { buttonVariants } from "@/components/ui/button";
 import people from "./data/people.json" with { type: "json" };
 
 // These scenario assets are immutable; revisions require new versioned files.
-const candidateFiles = new Map([
-  ["candidate-anna", "anna-kowalska-cv-v1.pdf"],
-  ["candidate-marek", "marek-nowak-cv-v1.pdf"],
+const candidateFileStems = new Map([
+  ["candidate-anna", "anna-kowalska-cv-v1"],
+  ["candidate-marek", "marek-nowak-cv-v1"],
 ]);
 
 export function CvAttachment({
@@ -21,10 +21,10 @@ export function CvAttachment({
   preview?: boolean;
   contextLabel?: string;
 }) {
-  const filename = candidateFiles.get(candidateId);
+  const fileStem = candidateFileStems.get(candidateId);
   const source = people.find((person) => person.id === candidateId);
   // An imported custom CV must not be presented as a different prepared PDF.
-  if (!filename || source?.cv !== fallbackText)
+  if (!fileStem || source?.cv !== fallbackText)
     return preview || layout === "row" ? (
       <div className="cv-attachment">
         <div className="cv-file-row">
@@ -39,7 +39,9 @@ export function CvAttachment({
     ) : (
       <p className="whitespace-pre-wrap text-sm leading-relaxed">{fallbackText}</p>
     );
-  const href = `${import.meta.env.BASE_URL}cv/${filename}`;
+  const filename = `${fileStem}.pdf`;
+  const cvDirectory = `${import.meta.env.BASE_URL}cv/`;
+  const href = `${cvDirectory}${filename}`;
   return (
     <div className="cv-attachment">
       <div className={layout === "row" ? "cv-file-row" : "space-y-4"}>
@@ -73,7 +75,13 @@ export function CvAttachment({
         </div>
       </div>
       {preview && (
-        <iframe className="cv-preview" title="Podgląd CV (PDF)" src={`${href}#view=FitH`} />
+        <img
+          className="cv-preview"
+          src={`${cvDirectory}${fileStem}.png`}
+          alt="Podgląd CV (PDF)"
+          width={1440}
+          height={2037}
+        />
       )}
     </div>
   );

@@ -77,6 +77,9 @@ for (const [name, filename] of [
     await expect(downloadLink).toHaveCount(0);
     await page.getByRole("tab", { name: "CV", exact: true }).click();
     await expect(downloadLink).toHaveAttribute("href", href!);
+    const preview = page.getByRole("img", { name: "Podgląd CV (PDF)", exact: true });
+    await expect(preview).toHaveAttribute("src", href!.replace(/\.pdf$/, ".png"));
+    await expect(preview).toHaveJSProperty("naturalWidth", 1440);
     await page.screenshot({ path: `artifacts/${filename}-employer-desktop.png`, fullPage: true });
     expect(external).toEqual([]);
   });
@@ -785,7 +788,8 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
     page.locator(".record-meta").getByText("Match Score: 72%", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Wynik przykładowy", { exact: true })).toHaveCount(0);
-  await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveCount(0);
+  const preview = page.getByRole("img", { name: "Podgląd CV (PDF)", exact: true });
+  await expect(preview).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   const text = "Dopytać o decyzje dotyczące automatyzacji obsługi.";
   await note.fill(text);
@@ -795,9 +799,9 @@ test("process sheet keeps notes across keyboard tabs and saves stage history wit
   await page.keyboard.press("ArrowRight");
   await expect(cv).toBeFocused();
   await expect(cv).toHaveAttribute("aria-selected", "true");
-  const preview = page.locator("iframe[title='Podgląd CV (PDF)']");
   await expect(preview).toBeVisible();
-  await expect(preview).toHaveAttribute("src", /^\.?\/cv\/marek-nowak-cv-v1\.pdf#view=FitH$/);
+  await expect(preview).toHaveAttribute("src", /^\.?\/cv\/marek-nowak-cv-v1\.png$/);
+  await expect(preview).toHaveJSProperty("naturalWidth", 1440);
   await page.setViewportSize({ width: 390, height: 900 });
   expect(
     await preview.evaluate((element) => element.getBoundingClientRect().right <= innerWidth),
@@ -995,7 +999,7 @@ test("process sheet renders custom snapshots and long content on narrow screens"
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "CV", exact: true }).click();
   await expect(page.getByText("Zapisana treść CV", { exact: true })).toBeVisible();
-  await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Podgląd CV (PDF)", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   await expect(page.getByRole("tabpanel", { name: "CV", exact: true })).toContainText(record.cv);
   for (const width of [1280, 951, 950, 768, 767, 390, 320]) {
@@ -1157,9 +1161,9 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   await page.getByRole("tab", { name: "Odpowiedź", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "CV", exact: true })).toBeFocused();
-  await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveAttribute(
+  await expect(page.getByRole("img", { name: "Podgląd CV (PDF)", exact: true })).toHaveAttribute(
     "src",
-    /^\.?\/cv\/marek-nowak-cv-v1\.pdf#view=FitH$/,
+    /^\.?\/cv\/marek-nowak-cv-v1\.png$/,
   );
   await expect(page.locator("main")).not.toContainText(record.events[1].note);
   await page.keyboard.press("Home");
@@ -1209,7 +1213,7 @@ test("candidate snapshot supports custom CV and long content at desktop and mobi
   await page.reload();
   await page.getByRole("tab", { name: "CV", exact: true }).click();
   await expect(page.getByRole("tabpanel", { name: "CV", exact: true })).toContainText(record.cv);
-  await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Podgląd CV (PDF)", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pobierz CV (PDF)", exact: true })).toHaveCount(0);
   for (const width of [1280, 1100, 951, 950, 600, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
